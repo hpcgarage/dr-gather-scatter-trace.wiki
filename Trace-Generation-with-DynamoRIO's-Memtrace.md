@@ -1,4 +1,4 @@
-Release's of DynamoRIO come with some pre-compiled client libraries to help users get started quickly. One of these is Memtrace, which captures every read and write instruction executed by a program and dumps them to a file. Memtrace ships with a few versions, in both x86 and generic versions. The one that we have used so far is `libmemtrace_x86_binary.so`. 
+Release's of DynamoRIO come with some pre-compiled client libraries to help users get started quickly. One of these is Memtrace, which captures every read and write instruction executed by a program and dumps them to a file. Memtrace ships with a few versions, in both x86 and generic versions. The one that we have used so far is `libmemtrace_x86_binary.so`. There is also a text client, `libmemtrace_x86_text.so`, that will generate text output, but this will generate larger traces and will be take much longer to import into Python, so we won't be using it. 
 
 # Generating a Trace
 
