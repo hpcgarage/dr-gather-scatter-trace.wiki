@@ -70,6 +70,18 @@ Component Finished.
 Simulation is complete, simulated time: 25 us
 ```
 
+### Backing up and moving Docker containers
+For SST, you shouldn't need to backup your container unless you make commits to the container itself. However, to do so you can run the following commands:
+
+```
+#Back up the container to a tarball
+[]$docker save -o sst_backup.tar c6bf4f8d2b07
+
+#Copy the tarball to another machine and restore it 
+[]$docker load −i ∽/sst_backup.tar
+```
+
+
 ## Enroot
 We likely want the hardened version of Enroot with caps because 1) PACE will require hardened image support and 2) we need users to be able to create and use containers. 
 
