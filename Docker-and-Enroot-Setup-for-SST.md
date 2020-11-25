@@ -39,6 +39,37 @@ docker.io/jwilso/sstalphacontainer:10.0.0_alpha
 
 ### SST Docker Testing
 
+Using the basic instructions posted [here](http://sst-simulator.org/SSTPages/SSTUserHowToUseSSTWithDocker/), you can test your new Docker container with a host-mounted "workspace" folder and by cloning the sst-elements repo into your shared folder. 
+
+```
+# Print out the ID/name for your SST image
+[]$ docker image ls
+REPOSITORY                 TAG                 IMAGE ID            CREATED             SIZE
+jwilso/sstalphacontainer   10.0.0_alpha        c6bf4f8d2b07        6 months ago        2.35GB
+
+#Create a directory to share data within the container. Remember that you can't "edit" the container so you have to use volumes or host-mounted directories to save your own test data.
+[]$ mkdir /localscratch/jyoung9/sstbuild
+
+#Clone sst-elements into this shared directory
+[/localscratch/jyoung9/sstbuild]$ git clone -b devel https://github.com/sstsimulator/sst-elements.git
+
+#Launch the SST Docker container with the following parameters:
+# -i for interactive, -t for terminal
+# -v map an external volume to a SST directory (sstbuild->workspace)
+# -e map the container user to have the same UID as your normal user. This helps with file permissions for shared files.
+# then pass the docker name/Image ID and the command to run (/bin/bash in this case)
+[]$ docker run -i -t -v /localscratch/jyoung9/sstbuild:/build/workspace -e LOCAL_USER_ID=`id -u $USER` c6bf4f8d2b07 /bin/bash
+
+#Test the cloned SST elements repo 
+[sstuser@cdce5fa507d1 workspace]$ ls /build/workspace/
+sst-elements
+
+sstuser@cdce5fa507d1 workspace]$ sst /build/workspace/sst-elements/src/sst/elements/simpleElementExample/tests/test_simpleComponent.py
+... output ...
+Component Finished.
+Simulation is complete, simulated time: 25 us
+```
+
 ## Enroot
 We likely want the hardened version of Enroot with caps because 1) PACE will require hardened image support and 2) we need users to be able to create and use containers. 
 
