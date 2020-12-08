@@ -16,12 +16,12 @@ These traces can get very large very quickly! You should first try tracing a ver
 
 # A Script for Tracing
 
-The default behavior of memtrace is to put the output trace into the directory in which the binary lives, namely `bin64`. This behavior is rather frustrating, so I have written a script that will trace your program and move the trace file to the current directory. You can run with with `./script /absolute/path/to/app and other args`
+The default behavior of memtrace is to put the output trace into the directory in which the binary lives, namely `bin64`. This behavior is rather frustrating, so I have written a script that will trace your program and move the trace file to the current directory. You can run with with `./script /absolute/path/to/app and other args`. You should change the variables `DRRUN` and `MEMTRACELIB` to the paths to the drrun executable, and the memtrace client library, respectively. 
 
 ```
 #!/bin/bash
-DRRUN=/storage/home/hhive1/plavin3/data/tracing/DynamoRIO-Linux-8.0.0-1/bin64/drrun
-MEMTRACELIB=/storage/home/hhive1/plavin3/data/tracing/DynamoRIO-Linux-8.0.0-1/bin64/../samples/bin64/libmemtrace_x86_binary.so
+DRRUN=/path/to/drrun
+MEMTRACELIB=/path/to/libmemtrace_x86_binary.so
 
 echo "Tracing $1"
 OUTFILE="$(${DRRUN} -c ${MEMTRACELIB} -- $@ | grep Data | cut -d' ' -f3)"
