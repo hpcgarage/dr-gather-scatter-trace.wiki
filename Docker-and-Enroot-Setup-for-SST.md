@@ -4,6 +4,16 @@
 
 This page focuses on pulling and testing an existing Docker container and then testing it with enroot.
 
+## Installing Docker
+
+On RHEL7 
+```
+#Just makes further updates easier!
+[]$ yum install dnf -y 
+[]$ sudo dnf install 'dnf-command(config-manager)'
+[]$ dnf config-manager --add-repo=https://download.docker.com/linux/centos/docker-ce.repo
+```
+
 ## SST Basic Docker Usage
 
 Pull the latest release from https://hub.docker.com/r/jwilso/sstalphacontainer/
