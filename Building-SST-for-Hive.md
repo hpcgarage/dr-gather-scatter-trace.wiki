@@ -16,6 +16,6 @@ Detailed build install for SST (we skipped some of this with SST).
 ### Errors
 Missing `-lintl` library when compiling SST Elements library is from missing an appropriate version of this library for localization which can be loaded via spack with the gettext package (a dependency of sst-core Spack build).
 
-`relocation R_X86_64_PC32 against undefined hidden symbol` - seems to be from using Intel MPICXX to compile SST elements.
+`relocation R_X86_64_PC32 against undefined hidden symbol` - seems to be from using Intel MPICXX to compile SST elements. Fixed by using OMPI.
 
 
