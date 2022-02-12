@@ -1,4 +1,6 @@
-This article uses output from a truncated PENNANT run. You may view the full output here.
+This article uses output from a truncated PENNANT run. You may view the full output [here](https://github.com/huangvincent170/dr-gather-scatter-trace-examples/blob/main/pennant-verbose.trace).
+
+Note that the trace has greatly increased verbosity for clarity, and includes details on every gather/scatter instruction, pattern identification, non-aggregated patterns, and aggregated patterns. The default client only includes the aggregated pattern summary, shown below.
 
 ## Output Overview
 Upon running the dynamorio client, your output may look similar to the following:
