@@ -27,7 +27,10 @@ The client will then attempt to match the pattern as many times as possible,
 until the next instruction no longer fits the instruction.
 After which, it will attempt to identify a new pattern.
 
-Example
+<details>
+<summary>Example (Dropdown)</summary>
+<br>
+
 ```
 opcode: vpgatherdd
 dest: 0000000000000000
@@ -346,6 +349,8 @@ found:
 3 base: 0000017cef40
 3 index: 0000000400000004
 ```
+
+</details>
 
 Example
 ## Output Overview
