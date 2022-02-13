@@ -345,11 +345,6 @@ found:
 2 index: 0000000000000000
 3 base: 0000017cef40
 3 index: 0000000400000004
-opcode: vpgatherdd
-dest: 0000000000000000
-source base: 7fe396cb9300
-source idx: 0000003000000033
-source mask: 00000000ffff
 ```
 
 Example
