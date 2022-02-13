@@ -352,7 +352,25 @@ found:
 
 </details>
 
-Example
+Pattern:
+```
+0 base: 000001fbcec0
+0 index: 0000000000000000
+1 base: 0000003f6fc0
+1 index: 0000000000000000
+2 base: 0000003f6fc0
+2 index: 0000000000000000
+3 base: 0000017cef40
+3 index: 0000000400000004
+```
+
+In the above example (See dropdown), we can observe the base register value first increasing by 0x000001fbcec0,
+while the index register value does not change.
+The next two instructions see the base register value increase by 0x0000003f6fc0,
+and the index register value again remains unchanged.
+The last instruction has the base register increase by 0x0000017cef40,
+while the index register increases by 0x0000000400000004.
+We can see this pattern repeat several times. (Note that a pattern must repeat at least twice for it to be identified)
 ## Output Overview
 Upon running the dynamorio client, your output may look similar to the following:
 
