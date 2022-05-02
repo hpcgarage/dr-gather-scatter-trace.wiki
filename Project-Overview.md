@@ -3,7 +3,8 @@
 In this section we examine and explain the output of the gather/scatter (G/S) trace client on the Spatter and LULESH apps.
 The client identifies G/S patterns within apps,
 which we define as a series of gather or scatter instructions with a recognizable "pattern" within their data accesses.
-### A pattern is defined by the following properties:
+### Pattern Definition
+A pattern is defined by the following properties:
 1) Its instructions are all reads (gathers) or writes (scatters).
 2) The zeroed index addresses that each instruction accesses are the same. These index addresses are referred to as an "index pattern".  
 "Zeroed" in this context means that all indices for that instruction have their value decreased
@@ -80,3 +81,18 @@ Also note Spatter reports a length of 1024, which means 1024 gather instructions
 However, since the client reports occurrences upon completion of the base **delta** cycle,
 that means for x instructions, there will only be x-1 deltas, which is why the client reports
 occurrences of length 1023.
+
+# Code Overview
+### `dr_client_main`
+Initializes `dr_mgr` and registers the
+`event_thread_init`, `event_app_instruction`, `event_thread_exit`, and `event_exit` handler functions 
+for the dynamorio `thread_init_event`, `bb_instrumentation_event`, `thread_exit_event`, and `exit_event` events
+respectively.
+It also initializes any resources necessary for multithreading purposes (mutexes, thread-local storage field).
+
+### `event_thread_init`
+Handler function for thread initialization, upon which the function allocates memory within dynamorio
+for a per-thread data structure. Also sets some default values within the per-thread data structure. 
+
+### `event_app_instruction`
+
