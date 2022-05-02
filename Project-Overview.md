@@ -12,7 +12,7 @@ by the smallest index.
 "Relatively" in this context means that a gather pattern will ignore non-gather instructions,
 and a scatter pattern will ignore non-scatter instructions.
 This means that there may be other instructions which execute between each G/S instruction tracked by the pattern.
-3) Each instruction's base address follows a cyclic pattern of base deltas.
+4) Each instruction's base address follows a cyclic pattern of base deltas.
 These base deltas are referred to as a "base delta pattern".  
 For example, if a given pattern defines a base delta pattern of {16, 32}  
 Then if the first instruction's base address is x,  
@@ -20,3 +20,43 @@ the second's should be x+16,
 the third's should be x+16+32,  
 the fourth's should be x+16+32+16,  
 and so on and so forth.  
+
+### Spatter Output
+```
+~/DynamoRIO-Linux-8.0.18895/bin64/drrun -noinject -c ~/dr-gather-scatter-trace/client/build/libcount_client.so -- ~/spatter/build_omp_intel_dynamorio/spatter -pUNIFORM:8:1 -t1
+
+Running Spatter version 0.4
+Compiler: SPAT_C_NAME ver. "2021.3.0.20210609"
+Compiler Location: "/net/tools/intel/oneapi/2021.3/compiler/2021.3.0/linux/bin/intel64/icc"
+Backend: OPENMP
+Aggregate Results? YES
+
+Run Configurations
+[ {'name':'UNIFORM', 'kernel':'Gather', 'pattern':[0,1,2,3,4,5,6,7], 'delta':8, 'length':1024, 'agg':10, 'wrap':1, 'threads':1} ]
+
+config  time(s)      bw(MB/s)
+Client Gather Scatter Pattern Identification is running
+thread init 8398
+thread exit 8398
+gather
+index patt
+0       8       16      24      32      40      48      56
+base deltas
+64
+occurrences
+1023    1023    1023    1023    1023    1023    1023    1023    1023    1023    1023
+
+total number of occurrences:
+11253
+```
+
+Above we see the client's interpretation of the Spatter app performing a length 8 STREAM-like gather operation.
+We see the client reports a single gather pattern which has an index pattern of 0,8,16,24,32,40,48,56.
+This means all gather instructions observed within the timeframe of the pattern had an index register value which accessed memory addresses of the form
+x,x+8,x+16,x+24,x+32,x+40,x+48,x+56, where x is the smallest address accessed.
+The client reports 
+Note that while Spatter accesses indices 0,1,2,3,4,5,6,7 of an array, the client reports an index pattern with 0,8,16,24,32,40,48,56.
+This is because the client reports the memory addresses accessed, and therefore since Spatter uses 8 byte floats for its operations,
+the indices have been scaled by 8. The difference between base delta pattern the client reports and the delta Spatter reports is due to the same reason.
+
+Also note how Spatter 
