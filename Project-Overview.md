@@ -50,13 +50,33 @@ total number of occurrences:
 11253
 ```
 
-Above we see the client's interpretation of the Spatter app performing a length 8 STREAM-like gather operation.
-We see the client reports a single gather pattern which has an index pattern of 0,8,16,24,32,40,48,56.
-This means all gather instructions observed within the timeframe of the pattern had an index register value which accessed memory addresses of the form
-x,x+8,x+16,x+24,x+32,x+40,x+48,x+56, where x is the smallest address accessed.
-The client reports 
+### Client Output Meaning
+
+Above we see the client's interpretation of the Spatter app performing a length 8 STREAM-like gather operation.  
+
+We see the client reports a single gather pattern which has an index pattern of 0,8,16,24,32,40,48,56.  
+This means all gather instructions observed within the pattern had an index register value which accessed memory addresses of the form
+x,x+8,x+16,x+24,x+32,x+40,x+48,x+56, where x is the smallest address accessed.  
+
+The client reports a base delta pattern of 64.  
+This means that if the first instruction had a base address of y,
+then the second instruction had a base address of y+64, and the third instruction had a base address of y+64+64,
+and so on an so fourth.  
+
+The client reports a series of 1023 occurrences 10 times for the pattern.  
+This means a complete cycle of the base delta pattern occurs 1023 times before it is "interrupted"
+by a gather which either  
+1) does not match the pattern's index pattern, or  
+2) does not match the pattern's base delta pattern  
+(or both).
+
+### Spatter/Client Discrepancies 
+
 Note that while Spatter accesses indices 0,1,2,3,4,5,6,7 of an array, the client reports an index pattern with 0,8,16,24,32,40,48,56.
 This is because the client reports the memory addresses accessed, and therefore since Spatter uses 8 byte floats for its operations,
 the indices have been scaled by 8. The difference between base delta pattern the client reports and the delta Spatter reports is due to the same reason.
 
-Also note how Spatter 
+Also note Spatter reports a length of 1024, which means 1024 gather instructions should be expected.
+However, since the client reports occurrences upon completion of the base **delta** cycle,
+that means for x instructions, there will only be x-1 deltas, which is why the client reports
+occurrences of length 1023.
