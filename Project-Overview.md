@@ -100,3 +100,8 @@ See [`drmgr_register_bb_instrumentation_event()`](https://dynamorio.org/group__d
 While the handler function is called for every instruction in the block, a check is inserted to ensure logic only runs for the first instruction of the block. The function then iterates through all instructions and inserts a clean call to `read_instr_reg_state()` if the instruction is a gather or a scatter.
 
 ### `read_instr_reg_state()`
+The main "meat and bones" of the client, and is used for identifying and recording patterns.
+Uses `[`instr_compute_address_ex()`](https://dynamorio.org/dr__ir__instr_8h.html#ad78a69d6d54664001ebfee25847a3983)` to compute the addresses accessed by the g/s instruction, which then have the base address subtracted from them to compute the indices.
+The indices are then zeroed by having the minimum address subtracted from all of the indices and added to the base address.
+Now that the function has the zeroed index addresses and the base address of the instruction,
+the following flow chart outlines the logic followed.
