@@ -83,16 +83,20 @@ that means for x instructions, there will only be x-1 deltas, which is why the c
 occurrences of length 1023.
 
 # Code Overview
-### `dr_client_main`
+### `dr_client_main()`
 Initializes `dr_mgr` and registers the
-`event_thread_init`, `event_app_instruction`, `event_thread_exit`, and `event_exit` handler functions 
+`event_thread_init()`, `event_app_instruction()`, `event_thread_exit()`, and `event_exit()` handler functions 
 for the dynamorio `thread_init_event`, `bb_instrumentation_event`, `thread_exit_event`, and `exit_event` events
 respectively.
 It also initializes any resources necessary for multithreading purposes (mutexes, thread-local storage field).
 
-### `event_thread_init`
+### `event_thread_init()`
 Handler function for thread initialization, upon which the function allocates memory within dynamorio
 for a per-thread data structure. Also sets some default values within the per-thread data structure. 
 
-### `event_app_instruction`
+### `event_app_instruction()`
+Handler function for encountering an instruction within the instrumentation step of dynamorio's instrumentation insertion analysis phase.
+See [`drmgr_register_bb_instrumentation_event()`](https://dynamorio.org/group__drmgr.html#ga83a5fc96944e10bd7356e0c492c93966) for details.
+While the handler function is called for every instruction in the block, a check is inserted to ensure logic only runs for the first instruction of the block. The function then iterates through all instructions and inserts a clean call to `read_instr_reg_state()` if the instruction is a gather or a scatter.
 
+### `read_instr_reg_state()`
