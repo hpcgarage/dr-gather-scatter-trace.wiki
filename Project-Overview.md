@@ -5,14 +5,18 @@ The client identifies G/S patterns within apps,
 which we define as a series of gather or scatter instructions with a recognizable "pattern" within their data accesses.
 ### Pattern Definition
 A pattern is defined by the following properties:
+
 1) Its instructions are all reads (gathers) or writes (scatters).
+
 2) The zeroed index addresses that each instruction accesses are the same. These index addresses are referred to as an "index pattern".  
 "Zeroed" in this context means that all indices for that instruction have their value decreased
 by the smallest index.
+
 3) The instructions are relatively sequential.  
 "Relatively" in this context means that a gather pattern will ignore non-gather instructions,
 and a scatter pattern will ignore non-scatter instructions.
 This means that there may be other instructions which execute between each G/S instruction tracked by the pattern.
+
 4) Each instruction's base address follows a cyclic pattern of base deltas.
 These base deltas are referred to as a "base delta pattern".  
 For example, if a given pattern defines a base delta pattern of {16, 32}  
@@ -138,3 +142,23 @@ The base delta pattern is set to [16,16,32].
 
 **Soft reset vs Hard reset:**  
 
+There are three scenarios which end a pattern: a base delta pattern mismatch, an index pattern mismatch, and the termination of the target app.
+When a base delta pattern exists, base deltas are added to the queue and are not cleared until there are enough elements to match the entire base delta pattern to the queue. Therefore when there is a base delta pattern mismatch and need to end the current pattern and identify a new one,
+we need to keep the existing elements within the queue in case they are part of the next pattern. The above flowchart refers to this as a "soft reset"
+since the pattern is cleared but the queue retained.  
+
+However, in the other two scenarios this is not necessary since base deltas are only added to the queue if their indices match the index pattern,
+so the remaining elements in the base delta queue could not possibly be part of the next pattern. Therefore in these scenarios,
+both the pattern and queue are cleared, which the flowchart refers to as a "hard reset".  
+
+Addendum: Clearing the base delta queue actually continuously pops the first element of the queue and then executes the pattern identification algorithm, in case there are other pattern(s) remaining in the queue at the time of a hard reset.
+
+Upon the completion of a pattern and the subsequent reset, information about the pattern (index pattern, base delta pattern, number of occurrences) is added to a global data structure.  
+
+### `event_thread_exit()`
+Handler function for the termination of a thread.
+Performs a hard reset on all data patterns the thread was responsible for, and cleans up any resources the thread used.
+
+### `event_exit()`
+Handler function for the termination of the target app.
+Prints out information regarding the patterns found, and performs cleanup functions.
