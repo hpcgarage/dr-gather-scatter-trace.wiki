@@ -104,5 +104,37 @@ The main "meat and bones" of the client, and is used for identifying and recordi
 The function first computes the zeroed index addresses and the base address of the instruction by
 using [`instr_compute_address_ex()`](https://dynamorio.org/dr__ir__instr_8h.html#ad78a69d6d54664001ebfee25847a3983) to compute the addresses accessed by the g/s instruction.
 These addresses are then zeroed by having the smallest address subtracted from all of the indices.
-The smallest address is then added to the base address.
+The smallest address is then added to the base address.  
 The following flow chart outlines the logic following computing the index addresses and base address.
+
+![](https://raw.githubusercontent.com/hpcgarage/dr-gather-scatter-trace/9dc9ebf582d3c98a6efc2511cb6fc18bb2ed7f1f/docs/presentations/figs/decision-tree.png)
+
+**Base Delta Queue and the Pattern Matching Algorithm**    
+
+The pattern matching algorithm `match_base_delta_pattern()` requires a large sample of base deltas in order to accurately identify base delta patterns,
+and therefore if no base delta pattern exists, each base delta is added to a queue as it is encountered.
+The number of base deltas required before pattern identification is adjustable via the `MAX_BASE_DELTA_PATTERN_QUEUE` constant.
+The algorithm relies brute forces all possible base delta pattern lengths from 1 up to `MAX_BASE_DELTA_PATTERN_PERIOD`,
+and selects the pattern with the longest total match length. Note that a pattern must cycle at least twice to be considered,
+and in the event of a tie, the shorter period is chosen.  
+
+Example:
+```
+Base Delta Queue: [16,16,32,16,16,32,16,16,32,16,16,32]
+MAX_BASE_DELTA_PATTERN_PERIOD: 6
+period 1 matches: [16, 16]
+period 2 matches: 
+period 3 matches: [16,16,32,16,16,32,16,16,32,16,16,32]
+period 4 matches: 
+period 5 matches: 
+period 6 matches: [16,16,32,16,16,32,16,16,32,16,16,32]
+
+Periods 2,4,5 did not match and thus are not chosen.
+Period 1 has a shorter total match length than period 3 or 6, so it is not chosen.
+Period 6 has a equal total match length to period 3, but it is larger so it is not chosen.
+Period 3 is chosen.
+The base delta pattern is set to [16,16,32].
+```
+
+**Soft reset vs Hard reset:**  
+
